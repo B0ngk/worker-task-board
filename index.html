@@ -203,7 +203,7 @@ let view={who:'',status:'open',by:'',q:''},editId='',busy=false,last=null,loaded
 const GS=typeof google!=='undefined'&&google.script&&google.script.run;
 /* 서버(Supabase) 연결 정보. 비어 있으면 미리보기로 동작한다. 보드 키는 주소 끝의 #k=... 로 받는다. */
 const SUPA={url:'https://ywmwgiybauklpndyqrxb.supabase.co',key:'sb_publishable_MlBx-ZClWlgSYHBE6IcPaA_x9tRshwr'};
-const BK=(()=>{const K='worker-board-key';let k=(location.hash.match(/k=([\w-]{8,})/)||[])[1]||'';
+const BK=(()=>{const K='worker-board-key';let k=((location.hash+'&'+location.search).match(/[#?&]k=([\w-]{8,})/)||[])[1]||'';
  try{if(k)localStorage.setItem(K,k);else k=localStorage.getItem(K)||''}catch(e){}return k})();
 const SB=!!SUPA.url;
 
