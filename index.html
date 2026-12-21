@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>근로장학생 작업 보드</title>
+<meta name="claude:search" content="사무실 직원이 근로장학생에게 맡긴 작업을 한 화면에서 등록하고 확인하는 공유 할 일 보드입니다. 작업 내용, 지시자, 담당 학생(한 명 또는 두 명), 기한, 우선순위를 적어 등록하고, 끝난 작업은 체크해 완료 처리합니다. 학생별 남은 작업과 기한 초과 건수가 큰 숫자로 보이고, 담당·지시자·상태로 걸러 볼 수 있습니다. Todo 앱, 업무 지시 목록, 작업 관리 보드.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d6d6d6,#333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4d6a);--warn:light-dark(#fff1c2,#4a3a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1240px;margin:0 auto;padding:0 20px 64px}
+header{border-top:10px solid var(--ink);padding:18px 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+header p{margin:0;color:var(--mut);font-size:14px}
+#mode{margin-left:auto}
+h2{font-size:18px;margin:0 0 12px;font-weight:900}
+button,input,select{font:inherit;color:inherit}
+input,select{height:44px;border:1px solid var(--ink);background:var(--bg);padding:0 12px;border-radius:0;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+
+#who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+#who button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px 16px;border-left:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:end}
+#who button:first-child{border-left:0;padding-left:0}
+#who button[aria-pressed=true]{background:var(--ink);color:var(--bg);padding-left:16px}
+#who .n{font:800 clamp(52px,9vw,96px)/.9 Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;grid-row:1/3}
+#who .nm{font-weight:900;font-size:18px;align-self:start;padding-top:4px}
+#who .sub{font-size:14px;color:var(--mut)}
+#who button[aria-pressed=true] .sub{color:inherit;opacity:.8}
+#who .over{color:var(--red);font-weight:700}
+#who button[aria-pressed=true] .over{color:inherit}
+
+#form{margin:26px 0 0;padding:18px 20px 20px;background:var(--soft)}
+#form .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+#form label,#form fieldset{display:block;font-size:14px;font-weight:700;border:0;margin:0;padding:0}
+#form legend{padding:0}
+#form label>input,#form label>select,#form .chips{margin-top:4px;font-weight:400}
+.c12{grid-column:span 12}.c3{grid-column:span 3}.c4{grid-column:span 4}.c2{grid-column:span 2}.c8{grid-column:span 8}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+#form .chips label{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:500;font-size:15px}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#form .chips label:has(input:checked){background:var(--ink);color:var(--bg)}
+#form .chips label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+#form .act{display:flex;gap:8px;align-items:end;justify-content:flex-end}
+#err{color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0}#err:empty{display:none}
+
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:30px 0 0;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+#bar h2{margin:0 8px 0 0}
+.tabs{display:flex}
+.tabs button{height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;margin-left:-1px;font-weight:500}
+.tabs button:first-child{margin-left:0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#bar select{width:auto;max-width:170px}
+#bar input{flex:1 1 160px;width:auto}
+
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+#list li.over{box-shadow:inset 6px 0 0 var(--red);padding-left:14px}
+#list li.soon{box-shadow:inset 6px 0 0 #f0b400;padding-left:14px}
+.ck{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.ck input{width:26px;height:26px;margin:0;accent-color:var(--ink);cursor:pointer;padding:0}
+.tx{font-size:17px;font-weight:700;line-height:1.4;padding-top:8px}
+li.done .tx{text-decoration:line-through;color:var(--mut);font-weight:500}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:700}
+li.done .meta b{color:inherit}
+.tag{display:inline-block;padding:0 8px;border:1px solid currentColor;font-size:13px;font-weight:700;line-height:1.6}
+.tag.red{background:var(--red);border-color:var(--red);color:#fff}
+.tag.warn{background:var(--warn);border-color:#f0b400;color:var(--ink)}
+.memo{grid-column:2;font-size:14px}
+.ops{grid-row:1/3;grid-column:3;display:flex;gap:2px}
+.ops button{height:44px;padding:0 10px;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.ops button:hover{color:var(--ink)}
+#empty{padding:36px 0;color:var(--mut);text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
+#toast[hidden]{display:none}
+#toast button{height:40px;padding:0 14px;background:transparent;border:1px solid currentColor;color:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#note{margin:28px 0 0;font-size:13px;color:var(--mut)}
+#names{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+#names summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;width:max-content}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px}
+.ngrid label{font-size:14px;font-weight:700}
+textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);background:var(--bg);color:inherit;font:inherit;font-weight:400;font-size:16px;padding:8px 12px;border-radius:0;resize:vertical}
+.nhelp{font-size:13px;color:var(--mut);margin:8px 0 12px}
+@media(min-width:761px){#toggle{display:none}}
+@media(max-width:760px){
+ main{padding:0 16px 56px}
+ header{padding:14px 0 10px}
+ #mode{margin-left:0;width:100%}
+ #who button,#who button:first-child{display:block;padding:10px 10px 12px;text-align:left}
+ #who button:first-child{padding-left:0}
+ #who button[aria-pressed=true]{padding-left:10px}
+ #who .n{display:block;font-size:clamp(40px,13vw,60px)}
+ #who .nm{display:block;font-size:15px;padding-top:6px;line-height:1.3}
+ #who .sub{display:block;font-size:12px;line-height:1.4}
+ #form{margin:16px -16px 0;padding:0 16px}
+ #form h2{margin:0}
+ #formTitle{display:none}
+ #toggle{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;font-weight:900;font-size:18px;cursor:pointer}
+ #toggle::after{content:"+";font:800 26px/1 Archivo,sans-serif}
+ #form.open #toggle::after{content:"\2212"}
+ #form:not(.open) .grid,#form:not(.open) #err{display:none}
+ #form.open{padding-bottom:16px}
+ .c3,.c2{grid-column:span 6}.c4,.c8{grid-column:span 12}
+ #form label:has(#fBy){grid-column:span 12}
+ #form .act{justify-content:stretch}#form .act .btn{flex:1}
+ #bar{margin-top:22px}
+ #bar h2{width:100%}
+ .tabs{flex:1 1 100%}.tabs button{flex:1}
+ #list li{grid-template-columns:44px minmax(0,1fr)}
+ .ops{grid-row:auto;grid-column:2;margin-left:-10px;order:9}
+ #bar select{max-width:none;flex:1 1 130px}
+ #toast{left:16px;right:16px;transform:none;justify-content:space-between;bottom:max(16px,env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){.ops button{padding:0 14px;font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>근로장학생 작업 보드</h1>
+  <p id="today"></p>
+  <p id="mode">불러오는 중입니다.</p>
+</header>
+
+<section id="who" aria-label="담당별 남은 작업"></section>
+
+<form id="form" autocomplete="off">
+  <h2><span id="formTitle">새 작업 요청</span><button type="button" id="toggle" aria-expanded="false" aria-controls="formGrid">새 작업 요청</button></h2>
+  <div class="grid" id="formGrid">
+    <label class="c12">작업 내용
+      <input id="fText" maxlength="300" placeholder="예: 1월 행사 안내문 300부 출력 후 부서별로 분류" required>
+    </label>
+    <label class="c3">지시자
+      <select id="fBy" required></select>
+    </label>
+    <fieldset class="c4"><legend>담당 (한 명 또는 두 명)</legend>
+      <div class="chips" id="fTo"></div>
+    </fieldset>
+    <label class="c3">기한
+      <input id="fDue" type="date">
+    </label>
+    <label class="c2">우선순위
+      <select id="fPri"></select>
+    </label>
+    <label class="c8">메모·결과 (선택)
+      <input id="fMemo" maxlength="300" placeholder="참고 자료 위치, 주의할 점, 완료 후 결과 등">
+    </label>
+    <div class="c4 act">
+      <button type="button" class="btn ghost" id="cancel" hidden>취소</button>
+      <button class="btn" id="submit">등록</button>
+    </div>
+  </div>
+  <p id="err" role="alert"></p>
+</form>
+
+<div id="bar">
+  <h2>작업 목록</h2>
+  <div class="tabs" id="tabs" role="group" aria-label="상태">
+    <button type="button" data-s="open" aria-pressed="true">할 일</button>
+    <button type="button" data-s="done" aria-pressed="false">완료</button>
+    <button type="button" data-s="all" aria-pressed="false">전체</button>
+  </div>
+  <select id="qBy" aria-label="지시자로 거르기"></select>
+  <input id="q" type="search" placeholder="작업 내용 검색" aria-label="작업 내용 검색">
+</div>
+<ul id="list"></ul>
+<p id="empty" hidden></p>
+<p id="note"></p>
+<details id="names" hidden>
+  <summary>이름 설정</summary>
+  <div class="ngrid">
+    <label>직원 (한 줄에 한 명)<textarea id="nStaff" rows="8"></textarea></label>
+    <label>근로장학생 (한 줄에 한 명)<textarea id="nStud" rows="8"></textarea></label>
+  </div>
+  <p class="nhelp">이름을 바꿔도 이미 등록된 작업의 지시자와 담당은 그대로 남습니다.</p>
+  <button type="button" class="btn" id="nSave">이름 저장</button> <span id="nMsg" role="status"></span>
+</details>
+</main>
+
+<div id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="undo">되돌리기</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const shift=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const days=(a,b)=>{const u=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((u(a)-u(b))/864e5)};
+const WD=['일','월','화','수','목','금','토'];
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return m+'월 '+d+'일('+WD[new Date(y,m-1,d).getDay()]+')'};
+
+let S={staff:[],students:[],pris:['높음','보통','낮음'],tasks:[],today:ymd(new Date())};
+let view={who:'',status:'open',by:'',q:''},editId='',busy=false,last=null,loaded=false;
+const GS=typeof google!=='undefined'&&google.script&&google.script.run;
+/* 서버(Supabase) 연결 정보. 비어 있으면 미리보기로 동작한다. 보드 키는 주소 끝의 #k=... 로 받는다. */
+const SUPA={url:'https://ywmwgiybauklpndyqrxb.supabase.co',key:'sb_publishable_MlBx-ZClWlgSYHBE6IcPaA_x9tRshwr'};
+const BK=(()=>{const K='worker-board-key';let k=(location.hash.match(/k=([\w-]{8,})/)||[])[1]||'';
+ try{if(k)localStorage.setItem(K,k);else k=localStorage.getItem(K)||''}catch(e){}return k})();
+const SB=!!SUPA.url;
+
+/* 저장소: 구글 시트에 붙여 쓰면 시트가 원본, 그 밖에서는 이 브라우저에만 남는 미리보기 */
+const KEY='worker-board-demo-v1';
+const demo=()=>{const t=ymd(new Date()),st=['직원 1','직원 2','직원 3','직원 4','직원 5','직원 6','직원 7'],A='근로학생 A',B='근로학생 B';
+ const mk=(i,text,by,to,due,pri,done,memo)=>({id:'d'+i,text,by,to,due:due===null?'':shift(t,due),pri,done:!!done,created:shift(t,-2),doneAt:done?t:'',memo:memo||''});
+ return{staff:st,students:[A,B],pris:['높음','보통','낮음'],tasks:[
+  mk(1,'11월 민원 접수대장 엑셀 입력',st[4],[B],-1,'높음',0,'원본 대장은 캐비닛 2번 칸'),
+  mk(2,'1월 행사 안내문 300부 출력 후 부서별로 분류',st[2],[A,B],1,'높음',0),
+  mk(3,'우편물 발송 대장 정리',st[0],[A],0,'보통',0),
+  mk(4,'자료실 도서 라벨 교체 (2번 서가)',st[5],[B],4,'낮음',0),
+  mk(5,'회의록 스캔본 파일 이름 정리',st[1],[A],null,'보통',0,'날짜_회의명 형식으로'),
+  mk(6,'회의실 비품 정리 및 재고 목록 작성',st[0],[A],0,'보통',1,'재고표는 공유폴더에 저장함')]}};
+const local={
+ read(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.tasks))return v}catch(e){}return demo()},
+ write(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}return v},
+ async load(){return{...this.read(),today:ymd(new Date())}},
+ async save(t){const v=this.read(),i=v.tasks.findIndex(x=>x.id===t.id);
+  const row={...t,id:t.id||'d'+Date.now().toString(36),created:t.created||ymd(new Date()),doneAt:t.done?(t.doneAt||ymd(new Date())):''};
+  if(i<0)v.tasks.push(row);else v.tasks[i]=row;return{...this.write(v),today:ymd(new Date())}},
+ async del(id){const v=this.read();v.tasks=v.tasks.filter(x=>x.id!==id);return{...this.write(v),today:ymd(new Date())}}};
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const rpc=async(fn,args)=>{if(!BK)throw new Error('보드 키 없음');
+ const r=await fetch(SUPA.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json'},body:JSON.stringify({p_key:BK,...args})});
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||('오류 '+r.status))}return r.json()};
+const remote={load:()=>rpc('wt_load',{}),save:t=>rpc('wt_save',{p_task:t}),del:id=>rpc('wt_delete',{p_id:id}),names:(a,b)=>rpc('wt_names',{p_staff:a,p_students:b})};
+const store=SB?remote:GS?{load:()=>run('api_load'),save:t=>run('api_save',t),del:id=>run('api_delete',id)}:local;
+
+const state=t=>t.done?'done':!t.due?'open':t.due<S.today?'over':days(t.due,S.today)<=1?'soon':'open';
+const rank={over:0,soon:1,open:2,done:3};
+const dlabel=t=>{if(!t.due)return'기한 없음';const n=days(t.due,S.today);return nice(t.due)+(t.done?'':n<0?' · '+(-n)+'일 지남':n===0?' · 오늘까지':n===1?' · 내일까지':' · '+n+'일 남음')};
+
+function shown(){const q=view.q.trim().toLowerCase();
+ return S.tasks.filter(t=>(view.status==='all'||(view.status==='done')===t.done)&&(!view.who||t.to.includes(view.who))&&(!view.by||t.by===view.by)&&(!q||(t.text+' '+t.memo).toLowerCase().includes(q)))
+  .sort((a,b)=>rank[state(a)]-rank[state(b)]||(a.done?(b.doneAt||'').localeCompare(a.doneAt||''):(a.due||'9999').localeCompare(b.due||'9999'))||(b.created||'').localeCompare(a.created||''))}
+
+function drawWho(){const open=S.tasks.filter(t=>!t.done);
+ const card=(key,name,arr)=>{const o=arr.filter(t=>state(t)==='over').length,s=arr.filter(t=>state(t)==='soon').length;
+  return`<button type="button" data-w="${esc(key)}" aria-pressed="${view.who===key}"><span class="n">${arr.length}</span><span class="nm">${esc(name)}</span><span class="sub">남은 작업${o?` · <span class="over">기한 초과 ${o}</span>`:''}${s?` · 마감 임박 ${s}`:''}</span></button>`};
+ $('who').innerHTML=card('','전체',open)+S.students.map(n=>card(n,n,open.filter(t=>t.to.includes(n)))).join('')}
+
+function drawList(){const rows=shown();
+ $('list').innerHTML=rows.map(t=>{const st=state(t);
+  return`<li class="${st}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" ${t.done?'checked':''} aria-label="${esc(t.text)} 완료 처리"></label>
+<div class="tx">${esc(t.text)}</div>
+<div class="ops"><button type="button" data-a="edit">수정</button><button type="button" data-a="del">삭제</button></div>
+<div class="meta"><span><b>${esc(t.by||'지시자 미정')}</b> 요청</span><span>담당 <b>${esc(t.to.join(', ')||'미정')}</b></span><span>${st==='over'?'<span class="tag red">기한 초과</span> ':st==='soon'?'<span class="tag warn">마감 임박</span> ':''}${esc(dlabel(t))}</span>${t.pri&&!t.done?`<span${t.pri==='높음'?' class="tag"':''}>${t.pri==='높음'?'':'우선순위 '}${esc(t.pri)}</span>`:''}${t.done&&t.doneAt?`<span>${esc(nice(t.doneAt))} 완료</span>`:''}</div>
+${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</li>`}).join('');
+ const e=$('empty');e.hidden=rows.length>0;
+ e.textContent=!loaded?'작업을 불러오는 중입니다.':S.tasks.length?(view.status==='open'?'남은 작업이 없습니다.':'조건에 맞는 작업이 없습니다.'):'아직 등록된 작업이 없습니다. 위에서 첫 작업을 등록해 보세요.'}
+
+function drawForm(){const keep=k=>$(k).value;
+ const by=keep('fBy'),pri=keep('fPri'),qb=keep('qBy'),to=[...document.querySelectorAll('#fTo input:checked')].map(i=>i.value);
+ $('fBy').innerHTML='<option value="">선택</option>'+S.staff.map(n=>`<option>${esc(n)}</option>`).join('');
+ $('fPri').innerHTML=S.pris.map(n=>`<option>${esc(n)}</option>`).join('');
+ $('qBy').innerHTML='<option value="">지시자 전체</option>'+S.staff.map(n=>`<option>${esc(n)}</option>`).join('');
+ $('fTo').innerHTML=S.students.map((n,i)=>`<label><input type="checkbox" id="fTo${i}" value="${esc(n)}">${esc(n)}</label>`).join('');
+ $('fBy').value=by;$('qBy').value=qb;$('fPri').value=pri||(S.pris.includes('보통')?'보통':S.pris[0]||'');
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value))}
+
+function apply(next,full){const sig=JSON.stringify([next.staff,next.students,next.pris]),old=JSON.stringify([S.staff,S.students,S.pris]);
+ S={...S,...next};loaded=true;if(full||sig!==old)drawForm();drawWho();drawList()}
+
+async function call(p){busy=true;try{apply(await p)}catch(e){$('err').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요. ('+(e&&e.message||e)+')';refresh()}finally{busy=false}}
+const MODE=SB?'서버에 연결되어 있습니다. 바꾼 내용은 모두에게 자동으로 공유됩니다.':GS?'구글 시트와 연결되어 있습니다. 여기서 바꾼 내용은 시트에 바로 저장됩니다.':'미리보기 화면입니다. 예시 작업이 들어 있고, 바꾼 내용은 이 브라우저에만 저장됩니다.';
+async function refresh(){if(busy)return;try{const d=await store.load();if(!busy)apply(d);$('mode').textContent=MODE}
+ catch(e){$('mode').textContent=SB&&!BK?'보드 주소가 완전하지 않습니다. 공유받은 전체 주소(#k= 포함)로 다시 열어 주세요.':loaded?'서버와 연결이 끊겼습니다. 다시 연결을 시도하고 있습니다.':'데이터를 불러오지 못했습니다. 잠시 후 자동으로 다시 시도합니다.';if(!loaded){loaded=true;drawList()}}}
+
+const readForm=()=>({text:$('fText').value.trim(),by:$('fBy').value,to:[...document.querySelectorAll('#fTo input:checked')].map(i=>i.value),due:$('fDue').value,pri:$('fPri').value,memo:$('fMemo').value.trim()});
+function fillForm(t){$('fText').value=t.text||'';$('fBy').value=t.by||'';$('fDue').value=t.due||'';$('fPri').value=t.pri||'보통';$('fMemo').value=t.memo||'';
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=(t.to||[]).includes(i.value))}
+function openForm(on){$('form').classList.toggle('open',on);$('toggle').setAttribute('aria-expanded',on)}
+function setEdit(id){editId=id;if(id)openForm(true);$('formTitle').textContent=$('toggle').textContent=id?'작업 수정':'새 작업 요청';$('submit').textContent=id?'수정 저장':'등록';$('cancel').hidden=!id;$('err').textContent=''}
+function toast(msg,undo){last=undo;$('toastMsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
+
+$('form').addEventListener('submit',e=>{e.preventDefault();const f=readForm();
+ if(!f.text)return $('err').textContent='작업 내용을 입력해 주세요.';
+ if(!f.by)return $('err').textContent='지시자를 선택해 주세요.';
+ if(!f.to.length)return $('err').textContent='담당 학생을 한 명 이상 선택해 주세요.';
+ const old=S.tasks.find(t=>t.id===editId)||{done:false};
+ const by=f.by;call(store.save({...old,...f,id:editId||''}));
+ toast(editId?'수정했습니다.':'등록했습니다.');setEdit('');fillForm({by,pri:'보통'});$('fText').focus()});
+$('toggle').addEventListener('click',()=>{const on=!$('form').classList.contains('open');openForm(on);if(on)$('fText').focus()});
+$('cancel').addEventListener('click',()=>{setEdit('');fillForm({})});
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.who=b.dataset.w;drawWho();drawList()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.status=b.dataset.s;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawList()});
+$('qBy').addEventListener('change',e=>{view.by=e.target.value;drawList()});
+$('q').addEventListener('input',e=>{view.q=e.target.value;drawList()});
+$('list').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const id=e.target.closest('li').dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
+ const before={...t},next={...t,done:e.target.checked,doneAt:e.target.checked?S.today:''};
+ S.tasks=S.tasks.map(x=>x.id===id?next:x);drawWho();drawList();call(store.save(next));
+ toast(next.done?'완료 처리했습니다.':'다시 할 일로 돌렸습니다.',()=>call(store.save(before)))});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('li').dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
+ if(b.dataset.a==='edit'){setEdit(id);fillForm(t);$('form').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('fText').focus({preventScroll:true})}
+ else{if(editId===id){setEdit('');fillForm({})}S.tasks=S.tasks.filter(x=>x.id!==id);drawWho();drawList();call(store.del(id));toast('삭제했습니다.',()=>call(store.save(t)))}});
+$('undo').addEventListener('click',()=>{const u=last;last=null;$('toast').hidden=true;if(u)u()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',shown().map(t=>({'완료':t.done?'완료':'','작업 내용':t.text,'지시자':t.by,'담당':t.to.join(', '),'기한':t.due,'우선순위':t.pri,'완료일':t.doneAt,'메모':t.memo}))));
+
+const d=new Date();$('today').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
+if(!SB&&!GS)$('mode').textContent=MODE;
+$('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('names').hidden=!SB;
+drawForm();drawWho();drawList();
+const hot=window.claude&&window.claude.hot;
+const start=async snap=>{await refresh();if(snap&&snap.draft){if(snap.draft.text||snap.edit)openForm(true);if(snap.edit&&S.tasks.some(t=>t.id===snap.edit))setEdit(snap.edit);fillForm(snap.draft)}};
+if(hot&&hot.ready)hot.ready(start);else start({});
+if(hot&&hot.snapshot)hot.snapshot(()=>({draft:readForm(),edit:editId}));
+if(GS)setInterval(()=>{if(!document.hidden)refresh()},20000);
+if(SB){setInterval(()=>{if(!document.hidden)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh)}
+const lines=id=>[...new Set($(id).value.split('\n').map(x=>x.trim().slice(0,30)).filter(Boolean))];
+$('names').addEventListener('toggle',()=>{if($('names').open){$('nStaff').value=S.staff.join('\n');$('nStud').value=S.students.join('\n');$('nMsg').textContent=''}});
+$('nSave').addEventListener('click',async()=>{const a=lines('nStaff'),b=lines('nStud');if(!a.length||!b.length)return $('nMsg').textContent='이름을 한 명 이상 적어 주세요.';
+ busy=true;try{apply(await remote.names(a,b),true);$('nMsg').textContent='저장했습니다.'}catch(e){$('nMsg').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'}finally{busy=false}});
+}
+</script>
+</body>
+</html>
