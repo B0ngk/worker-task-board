@@ -85,11 +85,11 @@ li.done .meta b{color:inherit}
 body.board main{max-width:none}
 body.board header{padding:10px 0 8px;align-items:center}
 body.board h1{font-size:28px}
-body.board #form,body.board #bar,body.board #list,body.board #empty,body.board #note,body.board #names:not([open]){display:none}
+body.board #form,body.board #bar,body.board #list,body.board #empty,body.board #note,body.board #names{display:none}
 body.board #who button{padding-top:8px;padding-bottom:10px}
 body.board #who .n{font-size:64px}
 body.board #board{margin-top:14px}
-#nOpen{height:44px;padding:0 4px;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+#nOpen{height:44px;padding:0;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
 body.board #board{display:grid;grid-gap:0 28px}
 body.board #bfoot{display:block;margin:10px 0 0;font-size:14px;color:var(--mut)}
 #board h2{margin:0;padding:4px 0 6px;border-bottom:2px solid var(--ink);font-size:18px}
@@ -116,12 +116,23 @@ body.dense #board .ck{height:30px}
 #toast[hidden]{display:none}
 #toast button{height:40px;padding:0 14px;background:transparent;border:1px solid currentColor;color:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 #note{margin:28px 0 0;font-size:13px;color:var(--mut)}
-#names{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
-#names summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;width:max-content}
-.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px}
-.ngrid label{font-size:14px;font-weight:700}
-textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);background:var(--bg);color:inherit;font:inherit;font-weight:400;font-size:16px;padding:8px 12px;border-radius:0;resize:vertical}
-.nhelp{font-size:13px;color:var(--mut);margin:8px 0 12px}
+#names{background:var(--soft);padding:0 20px 20px;margin-top:-4px}
+#names>div{border-top:1px solid var(--line);padding-top:16px}
+#names h3{font-size:14px;margin:0 0 6px;font-weight:700}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:12px 28px;max-width:760px}
+.nl{list-style:none;margin:0 0 8px;padding:0}
+.nl li{display:flex;margin-bottom:6px}
+.nl input{flex:1 1 auto}
+.nl button{flex:none;height:44px;padding:0 12px;margin-left:-1px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-size:14px}
+.btn.sm{height:40px;padding:0 14px;font-size:14px;font-weight:500}
+.nhelp{font-size:13px;color:var(--mut);margin:12px 0}
+.pri{display:inline-block;padding:0 8px;margin-right:8px;font-size:13px;font-weight:700;line-height:1.7;vertical-align:2px;white-space:nowrap}
+.pri.p1{background:#6a2bd9;color:#fff}
+.pri.p2{background:#d6e4ff;color:#123a8c}
+.pri.p3{background:#e6e6e6;color:#555}
+li.done .pri{opacity:.55}
+#board .pri{font-size:.76em;margin-right:6px;vertical-align:1px}
+@media(min-width:900px){#board.one ul{column-count:2;column-gap:28px}#board.one li{break-inside:avoid;-webkit-column-break-inside:avoid}}
 @media(min-width:761px){#toggle{display:none}}
 @media(max-width:760px){
  main{padding:0 16px 56px}
@@ -144,6 +155,8 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
  #form.open #toggle::after{content:"\2212"}
  #form:not(.open) .grid,#form:not(.open) #err{display:none}
  #form.open{padding-bottom:16px}
+ #names{margin-inline:-16px;margin-left:-16px;margin-right:-16px;padding:0 16px 16px}
+ .ngrid{grid-template-columns:minmax(0,1fr)}
  .c3,.c2{grid-column:span 6}.c4,.c8{grid-column:span 12}
  #form label.byl{grid-column:span 12}
  #form .act{justify-content:stretch}#form .act .btn{flex:1}
@@ -167,7 +180,6 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
     <button type="button" data-v="edit" aria-pressed="true">등록·관리</button>
     <button type="button" data-v="board" aria-pressed="false">현황판</button>
   </div>
-  <button type="button" id="nOpen" hidden>이름 설정</button>
   <p id="mode">불러오는 중입니다.</p>
 </header>
 
@@ -184,7 +196,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
     <label class="c3 byl">지시자
       <select id="fBy" required></select>
     </label>
-    <fieldset class="c4"><legend>담당 (한 명 또는 두 명)</legend>
+    <fieldset class="c4"><legend id="toLegend">담당</legend>
       <div class="chips" id="fTo"></div>
     </fieldset>
     <label class="c3">기한
@@ -200,9 +212,19 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
       <button type="button" class="btn ghost" id="cancel" hidden>취소</button>
       <button class="btn" id="submit">등록</button>
     </div>
+    <div class="c12"><button type="button" id="nOpen" hidden aria-controls="names" aria-expanded="false">이름 설정 (근로장학생·직원 추가, 수정, 삭제)</button></div>
   </div>
   <p id="err" role="alert"></p>
 </form>
+<div id="names" hidden><div>
+  <h2>이름 설정</h2>
+  <div class="ngrid">
+    <div><h3>근로장학생</h3><ul class="nl" id="nStud"></ul><button type="button" class="btn ghost sm" data-add="nStud">근로장학생 추가</button></div>
+    <div><h3>직원</h3><ul class="nl" id="nStaff"></ul><button type="button" class="btn ghost sm" data-add="nStaff">직원 추가</button></div>
+  </div>
+  <p class="nhelp">이름을 고치면 이미 등록된 작업의 담당과 지시자 이름도 함께 바뀝니다. 삭제한 사람에게 맡겨져 있던 작업은 지워지지 않고 목록에 그대로 남습니다.</p>
+  <button type="button" class="btn" id="nSave">이름 저장</button> <button type="button" class="btn ghost" id="nClose">닫기</button> <span id="nMsg" role="status"></span>
+</div></div>
 
 <div id="bar">
   <h2>작업 목록</h2>
@@ -217,15 +239,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
 <ul id="list"></ul>
 <p id="empty" hidden></p>
 <p id="note"></p>
-<details id="names" hidden>
-  <summary>이름 설정</summary>
-  <div class="ngrid">
-    <label>직원 (한 줄에 한 명)<textarea id="nStaff" rows="8"></textarea></label>
-    <label>근로장학생 (한 줄에 한 명)<textarea id="nStud" rows="8"></textarea></label>
-  </div>
-  <p class="nhelp">같은 줄의 이름을 고쳐 쓰면 이미 등록된 작업의 담당과 지시자 이름도 함께 바뀝니다. 줄을 지우면 그 사람은 선택 목록에서만 빠집니다.</p>
-  <button type="button" class="btn" id="nSave">이름 저장</button> <span id="nMsg" role="status"></span>
-</details>
+
 </main>
 
 <div id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="undo">되돌리기</button></div>
@@ -277,6 +291,7 @@ const rpc=async(fn,args)=>{if(!BK)throw new Error('보드 키 없음');
 const remote={load:()=>rpc('wt_load',{}),save:t=>rpc('wt_save',{p_task:t}),del:id=>rpc('wt_delete',{p_id:id}),names:(a,b)=>rpc('wt_names',{p_staff:a,p_students:b})};
 const store=SB?remote:GS?{load:()=>run('api_load'),save:t=>run('api_save',t),del:id=>run('api_delete',id)}:local;
 
+const PC={'높음':'p1','보통':'p2','낮음':'p3'},prichip=t=>t.pri?`<span class="pri ${PC[t.pri]||'p2'}">${esc(t.pri)}</span>`:'';
 const state=t=>t.done?'done':!t.due?'open':t.due<S.today?'over':days(t.due,S.today)<=1?'soon':'open';
 const rank={over:0,soon:1,open:2,done:3};
 const dlabel=t=>{if(!t.due)return'기한 없음';const n=days(t.due,S.today);return nice(t.due)+(t.done?'':n<0?' · '+(-n)+'일 지남':n===0?' · 오늘까지':n===1?' · 내일까지':' · '+n+'일 남음')};
@@ -289,14 +304,15 @@ function shown(){const q=view.q.trim().toLowerCase();
 function drawWho(){const open=S.tasks.filter(t=>!t.done);
  const card=(key,name,arr)=>{const o=arr.filter(t=>state(t)==='over').length,s=arr.filter(t=>state(t)==='soon').length;
   return`<button type="button" data-w="${esc(key)}" aria-pressed="${view.who===key}"><span class="n">${arr.length}</span><span class="nm">${esc(name)}</span><span class="sub">남은 작업${o?` · <span class="over">기한 초과 ${o}</span>`:''}${s?` · 마감 임박 ${s}`:''}</span></button>`};
+ $('who').style.gridTemplateColumns='repeat('+(S.students.length+1)+',minmax(0,1fr))';
  $('who').innerHTML=card('','전체',open)+S.students.map(n=>card(n,n,open.filter(t=>t.to.includes(n)))).join('')}
 
 function drawList(){const rows=shown();
  $('list').innerHTML=rows.map(t=>{const st=state(t);
   return`<li class="${st}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" ${t.done?'checked':''} aria-label="${esc(t.text)} 완료 처리"></label>
-<div class="tx">${esc(t.text)}</div>
+<div class="tx">${prichip(t)}${esc(t.text)}</div>
 <div class="ops"><button type="button" data-a="edit">수정</button><button type="button" data-a="del">삭제</button></div>
-<div class="meta"><span><b>${esc(t.by||'지시자 미정')}</b> 요청</span><span>담당 <b>${esc(t.to.join(', ')||'미정')}</b></span><span>${st==='over'?'<span class="tag red">기한 초과</span> ':st==='soon'?'<span class="tag warn">마감 임박</span> ':''}${esc(dlabel(t))}</span>${t.pri&&!t.done?`<span${t.pri==='높음'?' class="tag"':''}>${t.pri==='높음'?'':'우선순위 '}${esc(t.pri)}</span>`:''}${t.done&&t.doneAt?`<span>${esc(nice(t.doneAt))} 완료</span>`:''}</div>
+<div class="meta"><span><b>${esc(t.by||'지시자 미정')}</b> 요청</span><span>담당 <b>${esc(t.to.join(', ')||'미정')}</b></span><span>${st==='over'?'<span class="tag red">기한 초과</span> ':st==='soon'?'<span class="tag warn">마감 임박</span> ':''}${esc(dlabel(t))}</span>${t.done&&t.doneAt?`<span>${esc(nice(t.doneAt))} 완료</span>`:''}</div>
 ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</li>`}).join('');
  const e=$('empty');e.hidden=rows.length>0;
  e.textContent=!loaded?'작업을 불러오는 중입니다.':S.tasks.length?(view.status==='open'?'남은 작업이 없습니다.':'조건에 맞는 작업이 없습니다.'):'아직 등록된 작업이 없습니다. 위에서 첫 작업을 등록해 보세요.'}
@@ -305,11 +321,11 @@ const short=t=>{if(!t.due)return['기한 없음',''];const m=t.due.split('-').ma
  return[n<0?(-n)+'일 지남':n===0?'오늘까지':n===1?'내일까지':n+'일 남음',m[1]+'/'+m[2]+'('+WD[new Date(m[0],m[1]-1,m[2]).getDay()]+')']};
 function drawBoard(){if(!document.body.classList.contains('board'))return;
  const open=S.tasks.filter(t=>!t.done).sort(cmp),cols=S.students.filter(n=>!view.who||n===view.who).map(n=>[n,open.filter(t=>t.to.includes(n))]);
- const rest=open.filter(t=>!t.to.some(n=>S.students.includes(n)));if(rest.length&&!view.who)cols.push(['담당 미정',rest]);
- const b=$('board');b.style.gridTemplateColumns='repeat('+(cols.length||1)+',minmax(0,1fr))';
+ const rest=open.filter(t=>!t.to.some(n=>S.students.includes(n)));if(rest.length&&!view.who)cols.push(['담당 없음',rest]);
+ const b=$('board');b.className=cols.length===1?'one':'';b.style.gridTemplateColumns='repeat('+(cols.length||1)+',minmax(0,1fr))';
  b.innerHTML=cols.map(c=>{
   return`<div><h2>${esc(c[0])}</h2><ul>${c[1].map(t=>{const d=short(t);
-   return`<li class="${state(t)}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" aria-label="${esc(t.text)} 완료 처리"></label><span class="bt">${esc(t.text)}${t.pri==='높음'?' <span class="tag">높음</span>':''}</span><span class="bm"><b>${esc(d[0])}</b>${esc((d[1]?d[1]+' · ':'')+(t.by||'지시자 미정'))}</span></li>`}).join('')}</ul>${c[1].length?'':'<p class="none">'+(loaded?'남은 작업이 없습니다.':'불러오는 중입니다.')+'</p>'}</div>`}).join('');
+   return`<li class="${state(t)}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" aria-label="${esc(t.text)} 완료 처리"></label><span class="bt">${prichip(t)}${esc(t.text)}</span><span class="bm"><b>${esc(d[0])}</b>${esc((d[1]?d[1]+' · ':'')+(t.by||'지시자 미정'))}</span></li>`}).join('')}</ul>${c[1].length?'':'<p class="none">'+(loaded?'남은 작업이 없습니다.':'불러오는 중입니다.')+'</p>'}</div>`}).join('');
  const dn=S.tasks.filter(t=>t.done&&t.doneAt===S.today).length;$('bfoot').textContent='오늘 완료 '+dn+'건 · 전체 남은 작업 '+open.length+'건 · 작업 등록과 수정은 "등록·관리" 화면에서 합니다.';
  document.body.classList.remove('dense');if(innerWidth>760&&document.documentElement.scrollHeight>innerHeight+4)document.body.classList.add('dense')}
 const VK='worker-board-view';
@@ -323,10 +339,11 @@ function drawForm(){const keep=k=>$(k).value;
  $('qBy').innerHTML='<option value="">지시자 전체</option>'+S.staff.map(n=>`<option>${esc(n)}</option>`).join('');
  $('fTo').innerHTML=S.students.map((n,i)=>`<label><input type="checkbox" id="fTo${i}" value="${esc(n)}">${esc(n)}</label>`).join('');
  $('fBy').value=by;$('qBy').value=qb;$('fPri').value=pri||(S.pris.includes('보통')?'보통':S.pris[0]||'');
- document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value));chipSync()}
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value)||S.students.length===1);chipSync();
+ $('toLegend').textContent=S.students.length>1?'담당 (여러 명 선택 가능)':'담당'}
 
 function apply(next,full){const sig=JSON.stringify([next.staff,next.students,next.pris]),old=JSON.stringify([S.staff,S.students,S.pris]);
- S={...S,...next};loaded=true;if(full||sig!==old)drawForm();draw()}
+ S={...S,...next};loaded=true;if(view.who&&!S.students.includes(view.who))view.who='';if(view.by&&!S.staff.includes(view.by))view.by='';if(full||sig!==old)drawForm();draw()}
 
 async function call(p){busy=true;try{apply(await p)}catch(e){$('err').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요. ('+(e&&e.message||e)+')';refresh()}finally{busy=false}}
 const MODE=SB?'서버에 연결되어 있습니다. 바꾼 내용은 모두에게 자동으로 공유됩니다.':GS?'구글 시트와 연결되어 있습니다. 여기서 바꾼 내용은 시트에 바로 저장됩니다.':'미리보기 화면입니다. 예시 작업이 들어 있고, 바꾼 내용은 이 브라우저에만 저장됩니다.';
@@ -337,7 +354,7 @@ const chipSync=()=>document.querySelectorAll('#fTo label').forEach(l=>l.classLis
 $('fTo').addEventListener('change',chipSync);
 const readForm=()=>({text:$('fText').value.trim(),by:$('fBy').value,to:[...document.querySelectorAll('#fTo input:checked')].map(i=>i.value),due:$('fDue').value,pri:$('fPri').value,memo:$('fMemo').value.trim()});
 function fillForm(t){$('fText').value=t.text||'';$('fBy').value=t.by||'';$('fDue').value=t.due||'';$('fPri').value=t.pri||'보통';$('fMemo').value=t.memo||'';
- document.querySelectorAll('#fTo input').forEach(i=>i.checked=(t.to||[]).includes(i.value));chipSync()}
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=(t.to||[]).includes(i.value)||S.students.length===1);chipSync()}
 function openForm(on){$('form').classList.toggle('open',on);$('toggle').setAttribute('aria-expanded',on)}
 function setEdit(id){editId=id;if(id)openForm(true);$('formTitle').textContent=$('toggle').textContent=id?'작업 수정':'새 작업 요청';$('submit').textContent=id?'수정 저장':'등록';$('cancel').hidden=!id;$('err').textContent=''}
 function toast(msg,undo){last=undo;$('toastMsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
@@ -369,7 +386,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',shown().map(t=>({'�
 
 const d=new Date();$('today').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
 if(!SB&&!GS)$('mode').textContent=MODE;
-$('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('names').hidden=$('nOpen').hidden=!store.names;
+$('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('nOpen').hidden=!store.names;
 {let v=((location.hash+'&'+location.search).match(/[#?&]v=(board|edit)/)||[])[1]||'';try{v=v||localStorage.getItem(VK)||''}catch(e){}
  setView(v||(/Web0S|webOS|SmartTV/i.test(navigator.userAgent)?'board':'edit'),false)}
 drawForm();draw();
@@ -379,17 +396,30 @@ if(hot&&hot.ready)hot.ready(start);else start({});
 if(hot&&hot.snapshot)hot.snapshot(()=>({draft:readForm(),edit:editId}));
 if(GS)setInterval(()=>{if(!document.hidden)refresh()},20000);
 if(SB){setInterval(()=>{if(!document.hidden)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh)}
-const lines=id=>[...new Set($(id).value.split('\n').map(x=>x.trim().slice(0,30)).filter(Boolean))];
-$('names').addEventListener('toggle',()=>{if($('names').open){$('nStaff').value=S.staff.join('\n');$('nStud').value=S.students.join('\n');$('nMsg').textContent=''}});
-$('nOpen').addEventListener('click',()=>{const d=$('names');d.open=true;d.scrollIntoView({block:'start'});$('nStud').focus({preventScroll:true})});
-$('nSave').addEventListener('click',async()=>{const a=lines('nStaff'),b=lines('nStud');if(!a.length||!b.length)return $('nMsg').textContent='이름을 한 명 이상 적어 주세요.';
- /* 같은 줄에서 바뀐 이름은 기존 작업에도 이어 준다 */
- const map=Object.create(null),mk=(o,n)=>{if(o.length===n.length)o.forEach((x,k)=>{if(x!==n[k]&&!o.includes(n[k]))map[x]=n[k]})};mk(S.staff,a);mk(S.students,b);
+const nrow=(v,old)=>{const li=document.createElement('li'),i=document.createElement('input'),b=document.createElement('button');
+ i.value=v;i.maxLength=30;i.dataset.old=old;i.setAttribute('aria-label','이름');b.type='button';b.textContent='삭제';b.dataset.rm='1';li.appendChild(i);li.appendChild(b);return li};
+const nfill=()=>{[['nStud',S.students],['nStaff',S.staff]].forEach(p=>{const ul=$(p[0]);ul.innerHTML='';p[1].forEach(n=>ul.appendChild(nrow(n,n)))});$('nMsg').textContent=''};
+const nshow=on=>{$('names').hidden=!on;$('nOpen').setAttribute('aria-expanded',on);if(on)nfill()};
+$('nOpen').addEventListener('click',()=>nshow($('names').hidden));
+$('nClose').addEventListener('click',()=>nshow(false));
+$('names').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.add){const li=nrow('','');$(t.dataset.add).appendChild(li);li.firstChild.focus()}
+ else if(t.dataset.rm)t.parentNode.remove()});
+$('nSave').addEventListener('click',async()=>{
+ const read=id=>[...$(id).querySelectorAll('input')].map(i=>[i.dataset.old,i.value.trim()]).filter(r=>r[1]);
+ const rs=read('nStud'),rf=read('nStaff'),b=rs.map(r=>r[1]),a=rf.map(r=>r[1]);
+ if(!a.length||!b.length)return $('nMsg').textContent='근로장학생과 직원을 각각 한 명 이상 적어 주세요.';
+ if(new Set(a).size<a.length||new Set(b).size<b.length)return $('nMsg').textContent='같은 이름이 두 번 들어 있습니다.';
+ /* 고쳐 쓴 이름은 기존 작업에도 이어 준다 */
+ const map=Object.create(null);rs.concat(rf).forEach(r=>{if(r[0]&&r[0]!==r[1])map[r[0]]=r[1]});
+ const gone=S.students.filter(n=>!rs.some(r=>r[0]===n));
  busy=true;$('nMsg').textContent='저장하는 중입니다.';
  try{let d=await store.names(a,b),c=0;
   for(const t of d.tasks.slice()){const by=map[t.by]||t.by,to=t.to.map(x=>map[x]||x);if(by!==t.by||to.join('|')!==t.to.join('|')){d=await store.save({...t,by,to});c++}}
   if(map[view.who])view.who=map[view.who];if(map[view.by])view.by=map[view.by];
-  apply(d,true);$('qBy').value=view.by;$('nMsg').textContent='저장했습니다.'+(c?' 기존 작업 '+c+'건의 이름도 바꿨습니다.':'')}
+  apply(d,true);$('qBy').value=view.by;nfill();
+  const left=d.tasks.filter(t=>!t.done&&!t.to.some(n=>b.includes(n))).length;
+  $('nMsg').textContent='저장했습니다.'+(c?' 기존 작업 '+c+'건의 이름도 바꿨습니다.':'')+(gone.length&&left?' 담당이 없어진 남은 작업 '+left+'건은 "수정"에서 담당을 다시 정해 주세요.':'')}
  catch(e){$('nMsg').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';refresh()}finally{busy=false}});
 }
 </script>
