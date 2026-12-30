@@ -81,6 +81,35 @@ li.done .meta b{color:inherit}
 .ops button{height:44px;padding:0 10px;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
 .ops button:hover{color:var(--ink)}
 #empty{padding:36px 0;color:var(--mut);text-align:center}
+#board,#bfoot{display:none}
+body.board main{max-width:none}
+body.board header{padding:10px 0 8px;align-items:center}
+body.board h1{font-size:28px}
+body.board #who,body.board #form,body.board #bar,body.board #list,body.board #empty,body.board #note,body.board #names{display:none}
+body.board #board{display:grid;grid-gap:0 28px;border-top:2px solid var(--ink)}
+body.board #bfoot{display:block;margin:10px 0 0;font-size:14px;color:var(--mut)}
+#board h2{display:flex;align-items:baseline;flex-wrap:wrap;margin:0;padding:8px 0;border-bottom:2px solid var(--ink);font-size:20px}
+#board h2 .n{font:800 44px/1 Archivo,"Noto Sans KR",sans-serif;margin-right:12px}
+#board h2 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:12px}
+#board h2 small b{color:var(--red)}
+#board ul{list-style:none;margin:0;padding:0}
+#board li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px;font-size:calc(12px + .42vw);line-height:1.35}
+#board li.over{box-shadow:inset 6px 0 0 var(--red);padding-left:12px}
+#board li.soon{box-shadow:inset 6px 0 0 #f0b400;padding-left:12px}
+#board .ck{width:36px;height:36px}
+#board .ck input{width:22px;height:22px}
+#board .bt{font-weight:700;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#board .bm{text-align:right;white-space:nowrap;font-size:.82em;color:var(--mut);line-height:1.3}
+#board .bm b{display:block;color:var(--ink)}
+#board li.over .bm b{color:var(--red)}
+#board .tag{font-size:.72em;vertical-align:1px;margin-left:4px}
+#board .none{padding:18px 0;color:var(--mut)}
+body.dense #board li{padding:3px 0;font-size:15px;font-size:calc(11px + .32vw)}
+body.dense #board li.over,body.dense #board li.soon{padding-left:12px}
+body.dense #board .bt{-webkit-line-clamp:1}
+body.dense #board .ck{height:30px}
+body.dense #board h2{padding:4px 0}
+body.dense #board h2 .n{font-size:34px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
 #toast[hidden]{display:none}
 #toast button{height:40px;padding:0 14px;background:transparent;border:1px solid currentColor;color:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -94,6 +123,9 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
 @media(min-width:761px){#toggle{display:none}}
 @media(max-width:760px){
  main{padding:0 16px 56px}
+ body.board #board{display:block}
+ #board h2{margin-top:10px}
+ #views{width:100%}
  header{padding:14px 0 10px}
  #mode{margin-left:0;width:100%}
  #who button,#who button:first-child{display:block;padding:10px 10px 12px;text-align:left}
@@ -129,9 +161,15 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
 <header>
   <h1>AI센터 Todo</h1>
   <p id="today"></p>
+  <div class="tabs" id="views" role="group" aria-label="화면 선택">
+    <button type="button" data-v="edit" aria-pressed="true">등록·관리</button>
+    <button type="button" data-v="board" aria-pressed="false">현황판</button>
+  </div>
   <p id="mode">불러오는 중입니다.</p>
 </header>
 
+<section id="board" aria-label="현황판"></section>
+<p id="bfoot"></p>
 <section id="who" aria-label="담당별 남은 작업"></section>
 
 <form id="form" autocomplete="off">
@@ -239,9 +277,10 @@ const state=t=>t.done?'done':!t.due?'open':t.due<S.today?'over':days(t.due,S.tod
 const rank={over:0,soon:1,open:2,done:3};
 const dlabel=t=>{if(!t.due)return'기한 없음';const n=days(t.due,S.today);return nice(t.due)+(t.done?'':n<0?' · '+(-n)+'일 지남':n===0?' · 오늘까지':n===1?' · 내일까지':' · '+n+'일 남음')};
 
+const cmp=(a,b)=>rank[state(a)]-rank[state(b)]||(a.done?(b.doneAt||'').localeCompare(a.doneAt||''):(a.due||'9999').localeCompare(b.due||'9999'))||(b.created||'').localeCompare(a.created||'');
 function shown(){const q=view.q.trim().toLowerCase();
  return S.tasks.filter(t=>(view.status==='all'||(view.status==='done')===t.done)&&(!view.who||t.to.includes(view.who))&&(!view.by||t.by===view.by)&&(!q||(t.text+' '+t.memo).toLowerCase().includes(q)))
-  .sort((a,b)=>rank[state(a)]-rank[state(b)]||(a.done?(b.doneAt||'').localeCompare(a.doneAt||''):(a.due||'9999').localeCompare(b.due||'9999'))||(b.created||'').localeCompare(a.created||''))}
+  .sort(cmp)}
 
 function drawWho(){const open=S.tasks.filter(t=>!t.done);
  const card=(key,name,arr)=>{const o=arr.filter(t=>state(t)==='over').length,s=arr.filter(t=>state(t)==='soon').length;
@@ -258,6 +297,21 @@ ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</li>`}).join('');
  const e=$('empty');e.hidden=rows.length>0;
  e.textContent=!loaded?'작업을 불러오는 중입니다.':S.tasks.length?(view.status==='open'?'남은 작업이 없습니다.':'조건에 맞는 작업이 없습니다.'):'아직 등록된 작업이 없습니다. 위에서 첫 작업을 등록해 보세요.'}
 
+const short=t=>{if(!t.due)return['기한 없음',''];const m=t.due.split('-').map(Number),n=days(t.due,S.today);
+ return[n<0?(-n)+'일 지남':n===0?'오늘까지':n===1?'내일까지':n+'일 남음',m[1]+'/'+m[2]+'('+WD[new Date(m[0],m[1]-1,m[2]).getDay()]+')']};
+function drawBoard(){if(!document.body.classList.contains('board'))return;
+ const open=S.tasks.filter(t=>!t.done).sort(cmp),cols=S.students.map(n=>[n,open.filter(t=>t.to.includes(n))]);
+ const rest=open.filter(t=>!t.to.some(n=>S.students.includes(n)));if(rest.length)cols.push(['담당 미정',rest]);
+ const b=$('board');b.style.gridTemplateColumns='repeat('+(cols.length||1)+',minmax(0,1fr))';
+ b.innerHTML=cols.map(c=>{const o=c[1].filter(t=>state(t)==='over').length,sn=c[1].filter(t=>state(t)==='soon').length;
+  return`<div><h2><span class="n">${c[1].length}</span>${esc(c[0])}<small>남은 작업${o?` · <b>기한 초과 ${o}</b>`:''}${sn?` · 마감 임박 ${sn}`:''}</small></h2><ul>${c[1].map(t=>{const d=short(t);
+   return`<li class="${state(t)}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" aria-label="${esc(t.text)} 완료 처리"></label><span class="bt">${esc(t.text)}${t.pri==='높음'?' <span class="tag">높음</span>':''}</span><span class="bm"><b>${esc(d[0])}</b>${esc((d[1]?d[1]+' · ':'')+(t.by||'지시자 미정'))}</span></li>`}).join('')}</ul>${c[1].length?'':'<p class="none">'+(loaded?'남은 작업이 없습니다.':'불러오는 중입니다.')+'</p>'}</div>`}).join('');
+ const dn=S.tasks.filter(t=>t.done&&t.doneAt===S.today).length;$('bfoot').textContent='오늘 완료 '+dn+'건 · 전체 남은 작업 '+open.length+'건 · 작업 등록과 수정은 "등록·관리" 화면에서 합니다.';
+ document.body.classList.remove('dense');if(document.documentElement.scrollHeight>innerHeight+4)document.body.classList.add('dense')}
+const VK='worker-board-view';
+function setView(v,save){document.body.classList.toggle('board',v==='board');[...$('views').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+ if(save)try{localStorage.setItem(VK,v)}catch(e){}drawBoard()}
+function draw(){drawWho();drawList();drawBoard()}
 function drawForm(){const keep=k=>$(k).value;
  const by=keep('fBy'),pri=keep('fPri'),qb=keep('qBy'),to=[...document.querySelectorAll('#fTo input:checked')].map(i=>i.value);
  $('fBy').innerHTML='<option value="">선택</option>'+S.staff.map(n=>`<option>${esc(n)}</option>`).join('');
@@ -268,7 +322,7 @@ function drawForm(){const keep=k=>$(k).value;
  document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value));chipSync()}
 
 function apply(next,full){const sig=JSON.stringify([next.staff,next.students,next.pris]),old=JSON.stringify([S.staff,S.students,S.pris]);
- S={...S,...next};loaded=true;if(full||sig!==old)drawForm();drawWho();drawList()}
+ S={...S,...next};loaded=true;if(full||sig!==old)drawForm();draw()}
 
 async function call(p){busy=true;try{apply(await p)}catch(e){$('err').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요. ('+(e&&e.message||e)+')';refresh()}finally{busy=false}}
 const MODE=SB?'서버에 연결되어 있습니다. 바꾼 내용은 모두에게 자동으로 공유됩니다.':GS?'구글 시트와 연결되어 있습니다. 여기서 바꾼 내용은 시트에 바로 저장됩니다.':'미리보기 화면입니다. 예시 작업이 들어 있고, 바꾼 내용은 이 브라우저에만 저장됩니다.';
@@ -293,24 +347,28 @@ $('form').addEventListener('submit',e=>{e.preventDefault();const f=readForm();
  toast(editId?'수정했습니다.':'등록했습니다.');setEdit('');fillForm({by,pri:'보통'});$('fText').focus()});
 $('toggle').addEventListener('click',()=>{const on=!$('form').classList.contains('open');openForm(on);if(on)$('fText').focus()});
 $('cancel').addEventListener('click',()=>{setEdit('');fillForm({})});
-$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.who=b.dataset.w;drawWho();drawList()});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v,true)});
+addEventListener('resize',drawBoard);
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.who=b.dataset.w;draw()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view.status=b.dataset.s;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawList()});
 $('qBy').addEventListener('change',e=>{view.by=e.target.value;drawList()});
 $('q').addEventListener('input',e=>{view.q=e.target.value;drawList()});
-$('list').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const id=e.target.closest('li').dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
+[$('list'),$('board')].forEach(el=>el.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const id=e.target.closest('li').dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
  const before={...t},next={...t,done:e.target.checked,doneAt:e.target.checked?S.today:''};
- S.tasks=S.tasks.map(x=>x.id===id?next:x);drawWho();drawList();call(store.save(next));
- toast(next.done?'완료 처리했습니다.':'다시 할 일로 돌렸습니다.',()=>call(store.save(before)))});
+ S.tasks=S.tasks.map(x=>x.id===id?next:x);draw();call(store.save(next));
+ toast(next.done?'완료 처리했습니다.':'다시 할 일로 돌렸습니다.',()=>call(store.save(before)))}));
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('li').dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
  if(b.dataset.a==='edit'){setEdit(id);fillForm(t);$('form').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('fText').focus({preventScroll:true})}
- else{if(editId===id){setEdit('');fillForm({})}S.tasks=S.tasks.filter(x=>x.id!==id);drawWho();drawList();call(store.del(id));toast('삭제했습니다.',()=>call(store.save(t)))}});
+ else{if(editId===id){setEdit('');fillForm({})}S.tasks=S.tasks.filter(x=>x.id!==id);draw();call(store.del(id));toast('삭제했습니다.',()=>call(store.save(t)))}});
 $('undo').addEventListener('click',()=>{const u=last;last=null;$('toast').hidden=true;if(u)u()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',shown().map(t=>({'완료':t.done?'완료':'','작업 내용':t.text,'지시자':t.by,'담당':t.to.join(', '),'기한':t.due,'우선순위':t.pri,'완료일':t.doneAt,'메모':t.memo}))));
 
 const d=new Date();$('today').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
 if(!SB&&!GS)$('mode').textContent=MODE;
 $('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('names').hidden=!SB;
-drawForm();drawWho();drawList();
+{let v=((location.hash+'&'+location.search).match(/[#?&]v=(board|edit)/)||[])[1]||'';try{v=v||localStorage.getItem(VK)||''}catch(e){}
+ setView(v||(/Web0S|webOS|SmartTV/i.test(navigator.userAgent)?'board':'edit'),false)}
+drawForm();draw();
 const hot=window.claude&&window.claude.hot;
 const start=async snap=>{await refresh();if(snap&&snap.draft){if(snap.draft.text||snap.edit)openForm(true);if(snap.edit&&S.tasks.some(t=>t.id===snap.edit))setEdit(snap.edit);fillForm(snap.draft)}};
 if(hot&&hot.ready)hot.ready(start);else start({});
