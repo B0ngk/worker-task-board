@@ -9,13 +9,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d6d6d6,#333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4d6a);--warn:light-dark(#fff1c2,#4a3a00)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#666;--line:#d6d6d6;--soft:#f3f3f3;--red:#e4002b;--warn:#fff1c2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a3a3;--line:#333;--soft:#1b1b1b;--red:#ff4d6a;--warn:#4a3a00}}
+:root[data-theme=dark]{--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a3a3;--line:#333;--soft:#1b1b1b;--red:#ff4d6a;--warn:#4a3a00}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:hidden;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:1240px;margin:0 auto;padding:0 20px 64px}
 header{border-top:10px solid var(--ink);padding:18px 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+h1{font-size:38px;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
 header p{margin:0;color:var(--mut);font-size:14px}
 #mode{margin-left:auto}
 h2{font-size:18px;margin:0 0 12px;font-weight:900}
@@ -30,7 +32,7 @@ input,select{height:44px;border:1px solid var(--ink);background:var(--bg);paddin
 #who button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px 16px;border-left:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:end}
 #who button:first-child{border-left:0;padding-left:0}
 #who button[aria-pressed=true]{background:var(--ink);color:var(--bg);padding-left:16px}
-#who .n{font:800 clamp(52px,9vw,96px)/.9 Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;grid-row:1/3}
+#who .n{font:800 80px/.9 Archivo,"Noto Sans KR",sans-serif;font-size:clamp(52px,9vw,96px);font-stretch:112%;grid-row:1/3}
 #who .nm{font-weight:900;font-size:18px;align-self:start;padding-top:4px}
 #who .sub{font-size:14px;color:var(--mut)}
 #who button[aria-pressed=true] .sub{color:inherit;opacity:.8}
@@ -45,9 +47,9 @@ input,select{height:44px;border:1px solid var(--ink);background:var(--bg);paddin
 .c12{grid-column:span 12}.c3{grid-column:span 3}.c4{grid-column:span 4}.c2{grid-column:span 2}.c8{grid-column:span 8}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 #form .chips label{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:500;font-size:15px}
-.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-#form .chips label:has(input:checked){background:var(--ink);color:var(--bg)}
-#form .chips label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.chips input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}
+#form .chips label.on{background:var(--ink);color:var(--bg)}
+#form .chips label:focus-within{outline:3px solid var(--red);outline-offset:2px}
 #form .act{display:flex;gap:8px;align-items:end;justify-content:flex-end}
 #err{color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0}#err:empty{display:none}
 
@@ -97,7 +99,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
  #who button,#who button:first-child{display:block;padding:10px 10px 12px;text-align:left}
  #who button:first-child{padding-left:0}
  #who button[aria-pressed=true]{padding-left:10px}
- #who .n{display:block;font-size:clamp(40px,13vw,60px)}
+ #who .n{display:block;font-size:48px;font-size:clamp(40px,13vw,60px)}
  #who .nm{display:block;font-size:15px;padding-top:6px;line-height:1.3}
  #who .sub{display:block;font-size:12px;line-height:1.4}
  #form{margin:16px -16px 0;padding:0 16px}
@@ -109,7 +111,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
  #form:not(.open) .grid,#form:not(.open) #err{display:none}
  #form.open{padding-bottom:16px}
  .c3,.c2{grid-column:span 6}.c4,.c8{grid-column:span 12}
- #form label:has(#fBy){grid-column:span 12}
+ #form label.byl{grid-column:span 12}
  #form .act{justify-content:stretch}#form .act .btn{flex:1}
  #bar{margin-top:22px}
  #bar h2{width:100%}
@@ -117,7 +119,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
  #list li{grid-template-columns:44px minmax(0,1fr)}
  .ops{grid-row:auto;grid-column:2;margin-left:-10px;order:9}
  #bar select{max-width:none;flex:1 1 130px}
- #toast{left:16px;right:16px;transform:none;justify-content:space-between;bottom:max(16px,env(safe-area-inset-bottom))}
+ #toast{left:16px;right:16px;transform:none;justify-content:space-between;bottom:16px;bottom:max(16px,env(safe-area-inset-bottom))}
 }
 @media(pointer:coarse){.ops button{padding:0 14px;font-size:15px}}
 </style>
@@ -138,7 +140,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
     <label class="c12">작업 내용
       <input id="fText" maxlength="300" placeholder="예: 1월 행사 안내문 300부 출력 후 부서별로 분류" required>
     </label>
-    <label class="c3">지시자
+    <label class="c3 byl">지시자
       <select id="fBy" required></select>
     </label>
     <fieldset class="c4"><legend>담당 (한 명 또는 두 명)</legend>
@@ -190,7 +192,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const shift=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
@@ -263,7 +265,7 @@ function drawForm(){const keep=k=>$(k).value;
  $('qBy').innerHTML='<option value="">지시자 전체</option>'+S.staff.map(n=>`<option>${esc(n)}</option>`).join('');
  $('fTo').innerHTML=S.students.map((n,i)=>`<label><input type="checkbox" id="fTo${i}" value="${esc(n)}">${esc(n)}</label>`).join('');
  $('fBy').value=by;$('qBy').value=qb;$('fPri').value=pri||(S.pris.includes('보통')?'보통':S.pris[0]||'');
- document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value))}
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=to.includes(i.value));chipSync()}
 
 function apply(next,full){const sig=JSON.stringify([next.staff,next.students,next.pris]),old=JSON.stringify([S.staff,S.students,S.pris]);
  S={...S,...next};loaded=true;if(full||sig!==old)drawForm();drawWho();drawList()}
@@ -273,9 +275,11 @@ const MODE=SB?'서버에 연결되어 있습니다. 바꾼 내용은 모두에�
 async function refresh(){if(busy)return;try{const d=await store.load();if(!busy)apply(d);$('mode').textContent=MODE}
  catch(e){$('mode').textContent=SB&&!BK?'보드 주소가 완전하지 않습니다. 공유받은 전체 주소(#k= 포함)로 다시 열어 주세요.':loaded?'서버와 연결이 끊겼습니다. 다시 연결을 시도하고 있습니다.':'데이터를 불러오지 못했습니다. 잠시 후 자동으로 다시 시도합니다.';if(!loaded){loaded=true;drawList()}}}
 
+const chipSync=()=>document.querySelectorAll('#fTo label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));
+$('fTo').addEventListener('change',chipSync);
 const readForm=()=>({text:$('fText').value.trim(),by:$('fBy').value,to:[...document.querySelectorAll('#fTo input:checked')].map(i=>i.value),due:$('fDue').value,pri:$('fPri').value,memo:$('fMemo').value.trim()});
 function fillForm(t){$('fText').value=t.text||'';$('fBy').value=t.by||'';$('fDue').value=t.due||'';$('fPri').value=t.pri||'보통';$('fMemo').value=t.memo||'';
- document.querySelectorAll('#fTo input').forEach(i=>i.checked=(t.to||[]).includes(i.value))}
+ document.querySelectorAll('#fTo input').forEach(i=>i.checked=(t.to||[]).includes(i.value));chipSync()}
 function openForm(on){$('form').classList.toggle('open',on);$('toggle').setAttribute('aria-expanded',on)}
 function setEdit(id){editId=id;if(id)openForm(true);$('formTitle').textContent=$('toggle').textContent=id?'작업 수정':'새 작업 요청';$('submit').textContent=id?'수정 저장':'등록';$('cancel').hidden=!id;$('err').textContent=''}
 function toast(msg,undo){last=undo;$('toastMsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,7000)}
