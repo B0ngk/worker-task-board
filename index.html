@@ -85,10 +85,14 @@ li.done .meta b{color:inherit}
 body.board main{max-width:none}
 body.board header{padding:10px 0 8px;align-items:center}
 body.board h1{font-size:28px}
-body.board #who,body.board #form,body.board #bar,body.board #list,body.board #empty,body.board #note,body.board #names{display:none}
-body.board #board{display:grid;grid-gap:0 28px;border-top:2px solid var(--ink)}
+body.board #form,body.board #bar,body.board #list,body.board #empty,body.board #note,body.board #names:not([open]){display:none}
+body.board #who button{padding-top:8px;padding-bottom:10px}
+body.board #who .n{font-size:64px}
+body.board #board{margin-top:14px}
+#nOpen{height:44px;padding:0 4px;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+body.board #board{display:grid;grid-gap:0 28px}
 body.board #bfoot{display:block;margin:10px 0 0;font-size:14px;color:var(--mut)}
-#board h2{display:flex;align-items:baseline;flex-wrap:wrap;margin:0;padding:8px 0;border-bottom:2px solid var(--ink);font-size:20px}
+#board h2{margin:0;padding:4px 0 6px;border-bottom:2px solid var(--ink);font-size:18px}
 #board h2 .n{font:800 44px/1 Archivo,"Noto Sans KR",sans-serif;margin-right:12px}
 #board h2 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:12px}
 #board h2 small b{color:var(--red)}
@@ -108,8 +112,6 @@ body.dense #board li{padding:3px 0;font-size:15px;font-size:calc(11px + .32vw)}
 body.dense #board li.over,body.dense #board li.soon{padding-left:12px}
 body.dense #board .bt{-webkit-line-clamp:1}
 body.dense #board .ck{height:30px}
-body.dense #board h2{padding:4px 0}
-body.dense #board h2 .n{font-size:34px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
 #toast[hidden]{display:none}
 #toast button{height:40px;padding:0 14px;background:transparent;border:1px solid currentColor;color:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -165,12 +167,13 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
     <button type="button" data-v="edit" aria-pressed="true">등록·관리</button>
     <button type="button" data-v="board" aria-pressed="false">현황판</button>
   </div>
+  <button type="button" id="nOpen" hidden>이름 설정</button>
   <p id="mode">불러오는 중입니다.</p>
 </header>
 
+<section id="who" aria-label="담당별 남은 작업"></section>
 <section id="board" aria-label="현황판"></section>
 <p id="bfoot"></p>
-<section id="who" aria-label="담당별 남은 작업"></section>
 
 <form id="form" autocomplete="off">
   <h2><span id="formTitle">새 작업 요청</span><button type="button" id="toggle" aria-expanded="false" aria-controls="formGrid">새 작업 요청</button></h2>
@@ -220,7 +223,7 @@ textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--ink);bac
     <label>직원 (한 줄에 한 명)<textarea id="nStaff" rows="8"></textarea></label>
     <label>근로장학생 (한 줄에 한 명)<textarea id="nStud" rows="8"></textarea></label>
   </div>
-  <p class="nhelp">이름을 바꿔도 이미 등록된 작업의 지시자와 담당은 그대로 남습니다.</p>
+  <p class="nhelp">같은 줄의 이름을 고쳐 쓰면 이미 등록된 작업의 담당과 지시자 이름도 함께 바뀝니다. 줄을 지우면 그 사람은 선택 목록에서만 빠집니다.</p>
   <button type="button" class="btn" id="nSave">이름 저장</button> <span id="nMsg" role="status"></span>
 </details>
 </main>
@@ -265,7 +268,8 @@ const local={
  async save(t){const v=this.read(),i=v.tasks.findIndex(x=>x.id===t.id);
   const row={...t,id:t.id||'d'+Date.now().toString(36),created:t.created||ymd(new Date()),doneAt:t.done?(t.doneAt||ymd(new Date())):''};
   if(i<0)v.tasks.push(row);else v.tasks[i]=row;return{...this.write(v),today:ymd(new Date())}},
- async del(id){const v=this.read();v.tasks=v.tasks.filter(x=>x.id!==id);return{...this.write(v),today:ymd(new Date())}}};
+ async del(id){const v=this.read();v.tasks=v.tasks.filter(x=>x.id!==id);return{...this.write(v),today:ymd(new Date())}},
+ async names(a,b){const v=this.read();v.staff=a;v.students=b;return{...this.write(v),today:ymd(new Date())}}};
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
 const rpc=async(fn,args)=>{if(!BK)throw new Error('보드 키 없음');
  const r=await fetch(SUPA.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json'},body:JSON.stringify({p_key:BK,...args})});
@@ -300,14 +304,14 @@ ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}</li>`}).join('');
 const short=t=>{if(!t.due)return['기한 없음',''];const m=t.due.split('-').map(Number),n=days(t.due,S.today);
  return[n<0?(-n)+'일 지남':n===0?'오늘까지':n===1?'내일까지':n+'일 남음',m[1]+'/'+m[2]+'('+WD[new Date(m[0],m[1]-1,m[2]).getDay()]+')']};
 function drawBoard(){if(!document.body.classList.contains('board'))return;
- const open=S.tasks.filter(t=>!t.done).sort(cmp),cols=S.students.map(n=>[n,open.filter(t=>t.to.includes(n))]);
- const rest=open.filter(t=>!t.to.some(n=>S.students.includes(n)));if(rest.length)cols.push(['담당 미정',rest]);
+ const open=S.tasks.filter(t=>!t.done).sort(cmp),cols=S.students.filter(n=>!view.who||n===view.who).map(n=>[n,open.filter(t=>t.to.includes(n))]);
+ const rest=open.filter(t=>!t.to.some(n=>S.students.includes(n)));if(rest.length&&!view.who)cols.push(['담당 미정',rest]);
  const b=$('board');b.style.gridTemplateColumns='repeat('+(cols.length||1)+',minmax(0,1fr))';
- b.innerHTML=cols.map(c=>{const o=c[1].filter(t=>state(t)==='over').length,sn=c[1].filter(t=>state(t)==='soon').length;
-  return`<div><h2><span class="n">${c[1].length}</span>${esc(c[0])}<small>남은 작업${o?` · <b>기한 초과 ${o}</b>`:''}${sn?` · 마감 임박 ${sn}`:''}</small></h2><ul>${c[1].map(t=>{const d=short(t);
+ b.innerHTML=cols.map(c=>{
+  return`<div><h2>${esc(c[0])}</h2><ul>${c[1].map(t=>{const d=short(t);
    return`<li class="${state(t)}" data-id="${esc(t.id)}"><label class="ck"><input type="checkbox" aria-label="${esc(t.text)} 완료 처리"></label><span class="bt">${esc(t.text)}${t.pri==='높음'?' <span class="tag">높음</span>':''}</span><span class="bm"><b>${esc(d[0])}</b>${esc((d[1]?d[1]+' · ':'')+(t.by||'지시자 미정'))}</span></li>`}).join('')}</ul>${c[1].length?'':'<p class="none">'+(loaded?'남은 작업이 없습니다.':'불러오는 중입니다.')+'</p>'}</div>`}).join('');
  const dn=S.tasks.filter(t=>t.done&&t.doneAt===S.today).length;$('bfoot').textContent='오늘 완료 '+dn+'건 · 전체 남은 작업 '+open.length+'건 · 작업 등록과 수정은 "등록·관리" 화면에서 합니다.';
- document.body.classList.remove('dense');if(document.documentElement.scrollHeight>innerHeight+4)document.body.classList.add('dense')}
+ document.body.classList.remove('dense');if(innerWidth>760&&document.documentElement.scrollHeight>innerHeight+4)document.body.classList.add('dense')}
 const VK='worker-board-view';
 function setView(v,save){document.body.classList.toggle('board',v==='board');[...$('views').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
  if(save)try{localStorage.setItem(VK,v)}catch(e){}drawBoard()}
@@ -365,7 +369,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',shown().map(t=>({'�
 
 const d=new Date();$('today').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
 if(!SB&&!GS)$('mode').textContent=MODE;
-$('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('names').hidden=!SB;
+$('note').textContent=GS?'이름 목록은 구글 시트의 설정 탭에서 바꿉니다. 다른 사람이 바꾼 내용은 20초마다 자동으로 반영됩니다.':SB?'다른 사람이 바꾼 내용은 몇 초 안에 자동으로 반영됩니다.':'';$('names').hidden=$('nOpen').hidden=!store.names;
 {let v=((location.hash+'&'+location.search).match(/[#?&]v=(board|edit)/)||[])[1]||'';try{v=v||localStorage.getItem(VK)||''}catch(e){}
  setView(v||(/Web0S|webOS|SmartTV/i.test(navigator.userAgent)?'board':'edit'),false)}
 drawForm();draw();
@@ -377,8 +381,16 @@ if(GS)setInterval(()=>{if(!document.hidden)refresh()},20000);
 if(SB){setInterval(()=>{if(!document.hidden)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',refresh)}
 const lines=id=>[...new Set($(id).value.split('\n').map(x=>x.trim().slice(0,30)).filter(Boolean))];
 $('names').addEventListener('toggle',()=>{if($('names').open){$('nStaff').value=S.staff.join('\n');$('nStud').value=S.students.join('\n');$('nMsg').textContent=''}});
+$('nOpen').addEventListener('click',()=>{const d=$('names');d.open=true;d.scrollIntoView({block:'start'});$('nStud').focus({preventScroll:true})});
 $('nSave').addEventListener('click',async()=>{const a=lines('nStaff'),b=lines('nStud');if(!a.length||!b.length)return $('nMsg').textContent='이름을 한 명 이상 적어 주세요.';
- busy=true;try{apply(await remote.names(a,b),true);$('nMsg').textContent='저장했습니다.'}catch(e){$('nMsg').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'}finally{busy=false}});
+ /* 같은 줄에서 바뀐 이름은 기존 작업에도 이어 준다 */
+ const map=Object.create(null),mk=(o,n)=>{if(o.length===n.length)o.forEach((x,k)=>{if(x!==n[k]&&!o.includes(n[k]))map[x]=n[k]})};mk(S.staff,a);mk(S.students,b);
+ busy=true;$('nMsg').textContent='저장하는 중입니다.';
+ try{let d=await store.names(a,b),c=0;
+  for(const t of d.tasks.slice()){const by=map[t.by]||t.by,to=t.to.map(x=>map[x]||x);if(by!==t.by||to.join('|')!==t.to.join('|')){d=await store.save({...t,by,to});c++}}
+  if(map[view.who])view.who=map[view.who];if(map[view.by])view.by=map[view.by];
+  apply(d,true);$('qBy').value=view.by;$('nMsg').textContent='저장했습니다.'+(c?' 기존 작업 '+c+'건의 이름도 바꿨습니다.':'')}
+ catch(e){$('nMsg').textContent='저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';refresh()}finally{busy=false}});
 }
 </script>
 </body>
